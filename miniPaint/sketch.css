@@ -26,6 +26,36 @@
     margin: 5px;
 }
 
+/* Disabled while the image is loading or the drawing is being inserted. */
+.centerbutton button:disabled {
+    cursor: wait;
+}
+
+/* Drawing template mode: the crop tool would cut the template. */
+.sketch-template-mode #tools_container #crop {
+    display: none;
+}
+
+/* Drawing template mode: only shown when a template is loaded. */
+.sketchdiscard {
+    display: none;
+    padding: 5px;
+    margin: 5px;
+}
+
+.sketch_notice {
+    display: none;
+    position: fixed;
+    bottom: 50px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 1000;
+    padding: 8px 16px;
+    border-radius: 4px;
+    background-color: #333;
+    color: #fff;
+}
+
 .main_menu > ul.menu_dropdown {
     max-height: calc(100vh - 90px) !important;
 }

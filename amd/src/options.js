@@ -41,3 +41,27 @@ export const register = (editor) => {
  * @returns {boolean}
  */
 export const getData = (editor) => editor.options.get(dataName);
+
+/**
+ * Get the parameters the server computed for this editor (see classes/plugininfo.php).
+ *
+ * @param {TinyMCE} editor
+ * @returns {Object}
+ */
+const getParams = (editor) => getData(editor)?.params ?? {};
+
+/**
+ * Whether the editor has a file area, i.e. drawings can be inserted and uploaded (drawing mode).
+ *
+ * @param {TinyMCE} editor
+ * @returns {boolean}
+ */
+export const getCanUpload = (editor) => getParams(editor).canupload === true;
+
+/**
+ * Whether the server allows the current user to mark images as drawing templates.
+ *
+ * @param {TinyMCE} editor
+ * @returns {boolean}
+ */
+export const getCanMarkTemplate = (editor) => getParams(editor).canmarktemplate === true;
