@@ -6,10 +6,19 @@
         <title>Sketch & Save</title>
         <meta name="description" content="miniPaint plugin for Moodle" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <script type="text/javascript" src="jquery.min.js"></script>
-        <script type="text/javascript" src="sketch.js"></script>
-        <script src="dist/bundle.js"></script>
-        <link rel="stylesheet" href="sketch.css">
+        <script type="text/javascript">
+            // Load the files with the revision passed in the iframe URL (amd/src/embed.js), so that
+            // browsers do not keep outdated cached copies after an update. Same order as
+            // before: jQuery, sketch.js, miniPaint, template guard, styles.
+            (function() {
+                var rev = new URLSearchParams(window.location.search).get('rev');
+                var suffix = rev ? '?rev=' + encodeURIComponent(rev) : '';
+                ['jquery.min.js', 'sketch.js', 'dist/bundle.js', 'template-guard.js'].forEach(function(file) {
+                    document.write('<script type="text/javascript" src="' + file + suffix + '"><\/script>');
+                });
+                document.write('<link rel="stylesheet" href="sketch.css' + suffix + '">');
+            })();
+        </script>
     </head>
     <body style="margin:0;" class="fullheight">
         <img id="testImage" src="testimage.png" style="display: none;" />
@@ -84,8 +93,11 @@
         <div class="hidden" id="tmp"></div>
         <div id="popups"></div>
 
+        <div class="sketch_notice" id="sketch_notice" role="status" aria-live="polite"></div>
+
         <div class="centerbutton">
-            <button class="sketchsubmit">Insert Sketch</button>
+            <button class="sketchdiscard" type="button" disabled>Discard drawing</button>
+            <button class="sketchsubmit" type="button" disabled>Insert Sketch</button>
         </div>
     </body>
 </html>

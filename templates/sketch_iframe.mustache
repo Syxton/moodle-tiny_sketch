@@ -19,13 +19,22 @@
 
     Insert miniPaint window for sketch.
 
+    Context variables:
+    * src - URL of miniPaint/sketch.html
+    * editorid - id of the TinyMCE editor the sketch was opened from
+    * strings - JSON object with the strings used inside the iframe
+
     Example context (json):
     {
-
+        "src": "https://example.com/lib/editor/tiny/plugins/sketch/miniPaint/sketch.html",
+        "editorid": "q1:1_answer_id",
+        "strings": "{\"insert\": \"Insert Sketch\"}"
     }
 }}
 <iframe class="tinymce_sketch-iframe"{{!
     }} id="tinymce_sketch-iframe"{{!
     }} allow="camera"{{!
+    }} data-editorid="{{editorid}}"{{!
+    }} data-strings="{{strings}}"{{!
     }} src="{{src}}{{^src}}about:blank{{/src}}">
 </iframe>

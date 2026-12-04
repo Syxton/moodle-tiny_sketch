@@ -21,9 +21,16 @@
  * @license     http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-import {buttonName} from 'tiny_sketch/common';
-import uploadFile from 'editor_tiny/uploader';
+import {buttonName, pluginName} from 'tiny_sketch/common';
 import {addContextmenuItem} from 'editor_tiny/utils';
+
+/**
+ * Get the parameters the server computed for this editor (classes/plugininfo.php).
+ *
+ * @param {Object} options Editor options as passed to configure()
+ * @returns {Object}
+ */
+const getServerParams = (options) => options?.plugins?.[pluginName]?.config?.data?.params ?? {};
 
 const configureMenu = (menu) => {
     // Add the Sketch icon to the end of the Tools menu.
@@ -45,21 +52,28 @@ const configureToolbar = (toolbar) => {
     });
 };
 
-export const configure = (instanceConfig) => {
-    // Update the instance configuration to add the Sketch menu option to the menus and toolbars and upload_handler.
+export const configure = (instanceConfig, options) => {
+    // Template marking mode: editor without file area, e.g. the essay response template.
+    // Only the context menu entries are added. No sketch button and no upload handler.
+    // Automatic uploads are switched off: without a file area they always fail, and the core
+    // uploader then keeps the form's submit buttons disabled, so a question with a pasted template
+    // image could not be saved. The image stays a data URI in the template and becomes a file in
+    // the students' answer editor.
+    if (getServerParams(options).canupload !== true) {
+        return {
+            contextmenu: addContextmenuItem(instanceConfig.contextmenu, buttonName),
+            // eslint-disable-next-line camelcase
+            automatic_uploads: false,
+        };
+    }
+
+    // Update the instance configuration to add the Sketch menu option to the menus and toolbars.
+    // The upload handler is set per editor in commands.js: here the editor does not exist
+    // yet, and the previous handler uploaded into the draft area of the active editor instead.
     return {
         contextmenu: addContextmenuItem(instanceConfig.contextmenu, buttonName),
         menu: configureMenu(instanceConfig.menu),
         toolbar: configureToolbar(instanceConfig.toolbar),
-
-        // eslint-disable-next-line camelcase
-        images_upload_handler: (blobInfo, progress) => uploadFile(
-            window.tinyMCE.activeEditor,
-            'image',
-            blobInfo.blob(),
-            "sketch.png",
-            progress
-        ),
 
         // eslint-disable-next-line camelcase
         images_reuse_filename: true,

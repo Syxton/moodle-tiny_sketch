@@ -21,11 +21,36 @@
  * @license     http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-import {get_string as getString} from 'core/str';
+import {getString, getStrings} from 'core/str';
 import * as ModalEvents from 'core/modal_events';
 import Templates from 'core/templates';
 import Modal from 'core/modal';
 import Config from 'core/config';
+
+/**
+ * Strings needed inside the sketch iframe (static HTML), passed in via data attributes.
+ */
+const IFRAME_STRINGS = [
+    'insert',
+    'openerror',
+    'template:bglayer',
+    'template:discard',
+    'template:discardconfirm',
+    'template:drawinglayer',
+    'template:loaderror',
+    'template:multiple',
+    'template:protected',
+    'template:savefailed',
+    'template:toolarge',
+];
+
+/**
+ * Load the iframe strings as object key => text.
+ *
+ * @returns {Promise<Object>}
+ */
+const getIframeStrings = () => getStrings(IFRAME_STRINGS.map((key) => ({key, component: 'tiny_sketch'})))
+    .then((values) => Object.fromEntries(IFRAME_STRINGS.map((key, index) => [key, values[index]])));
 
 export const SketchEmbed = class {
     editor = null;
@@ -48,9 +73,13 @@ export const SketchEmbed = class {
     async displayDialogue() {
         Modal.create({
             title: getString('sketchtitle', 'tiny_sketch'),
-            body: Templates.render('tiny_sketch/sketch_iframe', {
-                src: this.getIframeURL()
-            })
+            // The iframe gets the id of this editor, so that the drawing ends up in the editor it was
+            // opened from (several essay questions on one page), and its strings.
+            body: getIframeStrings().then((strings) => Templates.render('tiny_sketch/sketch_iframe', {
+                src: this.getIframeURL(),
+                editorid: this.editor.id,
+                strings: JSON.stringify(strings),
+            })),
         }).then(modal => {
             modal.getRoot().on(ModalEvents.hidden, () => {
                 modal.destroy();
@@ -75,6 +104,11 @@ export const SketchEmbed = class {
 
     getIframeURL = () => {
         const url = new URL(`${Config.wwwroot}/lib/editor/tiny/plugins/sketch/miniPaint/sketch.html`);
+        // The iframe files are static and served without cache headers. The JS revision changes with
+        // every upgrade or cache purge; sketch.html loads its scripts with it, so browsers do not mix
+        // new plugin code with outdated cached copies. Without JS caching: always fresh.
+        const rev = parseInt(Config.jsrev, 10);
+        url.searchParams.set('rev', rev > 0 ? rev : Date.now());
         return url.toString();
     };
 };

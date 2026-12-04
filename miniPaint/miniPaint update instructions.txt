@@ -5,3 +5,10 @@ Find and remove the following from dist/bundle.js:
 and
 
 {name:"Search Images",ellipsis:!0,target:"file/open.search"},
+
+Drawing template protection:
+
+template-guard.js relies on internals of the bundled miniPaint (window.State.do_action,
+window.Layers, window.AppConfig, action ids and properties such as layer_id, direction,
+settings, actions_to_do). After updating dist/bundle.js, re-check these names and test that
+the template layer cannot be selected, moved, erased, merged, cropped or deleted.
